@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Longitudinal vibration of a bar: natural frequencies and mode shapes</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d2330;--mut:#5b6577;--ac:#2563eb;--a2:#e11d48;--bd:#d9dee7;--ok:#16a34a;--badbg:#fecdd3;--hintbg:#fef3c7;--selbg:#e8f0ff}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--fg:#e6e9ef;--mut:#9aa4b5;--ac:#6ea0ff;--a2:#ff7a93;--bd:#2d3542;--ok:#4ade80;--badbg:#6b1d2b;--hintbg:#4a3d12;--selbg:#1d2a45}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+.w{max-width:1000px;margin:auto;padding:14px}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 .5em;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.sel{display:flex;gap:18px;flex-wrap:wrap}label{font-weight:600;font-size:.9rem}
+select,button{font:inherit;padding:5px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}select{margin:2px}.sel select{display:block;margin-top:4px}button{cursor:pointer}
+.tabs{display:flex;gap:6px;margin-top:12px}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.eq{font-family:"Cambria Math",Cambria,serif;background:var(--bg);border-radius:8px;padding:6px 10px;margin:6px 0;overflow-x:auto;white-space:nowrap;line-height:1.9}
+.res{border:2px solid var(--a2);font-size:1.15rem;text-align:center}.mut{color:var(--mut);font-size:.9rem}.big{font-size:1.2rem;margin:6px 0}
+table.t{border-collapse:collapse;width:100%}.t td,.t th{border-bottom:1px solid var(--bd);padding:3px 8px;text-align:center}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px}
+.g>div{border:1px solid var(--bd);border-radius:8px;cursor:pointer;overflow:hidden}.g>div.on{border:2px solid var(--a2)}
+.fr{display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.3}
+.fr>span:first-child{align-self:end;padding:0 4px 2px;border-bottom:1.5px solid currentColor}.fr>span:last-child{align-self:start;padding:2px 4px 0}
+.rt{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.rs{width:.75em;flex:none;overflow:visible}.ov{border-top:1.5px solid currentColor;padding:4px 3px 0 1px}
+.selc{border:2px solid var(--ac);background:var(--selbg);box-shadow:0 3px 12px rgba(37,99,235,.3)}.selt{font-weight:700;color:var(--ac);margin-bottom:6px}.selc select{border:2px solid var(--ac);font-weight:600;font-size:1.05rem}
+.home{display:inline-block;font-size:.85rem;padding:1px 11px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--ac);text-decoration:none;font-weight:600}.home:hover{background:var(--selbg)}
+.slot{display:inline-block;min-width:105px;min-height:28px;border:2px dashed var(--bd);border-radius:6px;padding:0 6px;margin:2px;vertical-align:middle;text-align:center;font-family:"Cambria Math",Cambria,serif}
+.chip{display:inline-block;border:1px solid var(--ac);border-radius:14px;padding:0 9px;margin:2px;cursor:grab;background:var(--card);font-family:"Cambria Math",Cambria,serif}.chip.hold{background:var(--ac);color:#fff}
+.bad{background:var(--badbg)!important;border-color:var(--a2)!important}.ok{color:var(--ok);font-weight:600}.no{color:var(--a2);font-weight:600}.pl{margin:0 2px}
+.hb.on{background:var(--hintbg)}.hl{background:var(--hintbg);border-radius:8px;padding:4px 10px;margin:6px 0}
+</style></head><body><div class="w">
+<a class="home" href="index.html">⌂ Home</a>
+<h1>Longitudinal vibration of a bar: natural frequencies and mode shapes</h1>
+<div class="card selc"><div class="selt">Choose the end conditions of the bar</div><div class="sel">
+<label>Left end (x = 0)<select id="L"></select></label><label>Right end (x = L)<select id="R"></select></label></div></div>
+<div class="tabs"><button id="b1" class="on" onclick="tab(1)">Tab 1: Theory</button><button id="b2" onclick="tab(2)">Tab 2: Exercise</button></div>
+<div id="t1"><div class="card"><h2>1. Equation and general solution</h2><div id="s1"></div></div><div id="out"></div>
+<div class="card"><h2>4. Mode shapes and animation</h2>
+<div class="sel" style="align-items:center;gap:14px"><label style="font-weight:400">View <select id="view"><option value="string">String-like (vertical displacement = axial displacement)</option><option value="bar">Bar-like (colour bands move left and right)</option></select></label>
+<label style="font-weight:400">Speed <input type="range" id="spd" min="0.05" max="0.6" step="0.05" value="0.2"></label>
+<label style="font-weight:400">Magnification <input type="range" id="mag" min="0.2" max="2.4" step="0.1" value="1"></label><button id="pp">Pause</button></div>
+<div class="eq" id="mpar" style="white-space:normal"></div><div id="main"></div><div class="g" id="grid"></div>
+<div class="mut">Click a mode shape to animate it. Frequencies keep the true ratios of ω<sub>k</sub>.</div></div></div>
+<div id="t2" style="display:none"><div id="ex"></div></div>
+</div>
+<script>
+const $=i=>document.getElementById(i),PR=['','′','″'];
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`,rt=x=>`<span class="rt"><svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M0 13L2.5 11.5L5.5 19.5L10 .75" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span class="ov">${x}</span></span>`;
+const plain=s=>s.replace(/<sub>(.*?)<\/sub>/g,'_$1').replace(/<\/?sup>/g,'');
+const C1='C<sub>1k</sub>',C2='C<sub>2k</sub>',BK='β<sub>k</sub>',CN=['',C1,C2],TY={fixed:'Fixed',free:'Free'};
+for(const q of['L','R'])$(q).innerHTML=['fixed','free'].map(k=>`<option value="${k}">${TY[k]}</option>`).join('');
+$('L').value='fixed';$('R').value='free';
+const gcd=(a,b)=>b?gcd(b,a%b):a,pi=(n,d)=>{const g=gcd(n,d),p=n/g,q=d/g;return p===0?'0':(p===1?'':p)+'π'+(q>1?'/'+q:'')};
+const argS=(a,L)=>{const g=gcd(a,2*L),p=a/g,q=2*L/g;return(p===1?'':p)+'πx'+(q>1?'/'+q:'')};
+const bl=(l,r,k)=>l===r?k*Math.PI:(2*k-1)*Math.PI/2,Xf=(l,r,k,u)=>(l==='fixed'?Math.sin:Math.cos)(bl(l,r,k)*u);
+const shp=l=>l==='fixed'?'sin':'cos',fe=(l,r)=>l===r?'sin':'cos',kC=l=>l==='fixed'?C2:C1;
+const d2=(l,r)=>r==='fixed'?`${kC(l)} ${shp(l)} ${BK}L`:(l==='fixed'?`${BK}${C2} cos ${BK}L`:`−${BK}${C1} sin ${BK}L`);
+const S1a=`<div class="eq">Original equation: ρ(x)A(x) ${fr('∂²w','∂t²')} − ${fr('∂','∂x')} ( E(x)A(x) ${fr('∂w','∂x')} ) = 0</div>
+<div class="eq">For uniform bar: ${fr('∂²w','∂t²')} − c² ${fr('∂²w','∂x²')} = 0, with c² = ${fr('E','ρ')}</div>
+<div class="eq">Separation of variables, basis function: w<sub>k</sub> = X<sub>k</sub>(x) sin(ω<sub>k</sub>t + φ<sub>k</sub>) ⇒ −ω<sub>k</sub>² X<sub>k</sub> − c² X<sub>k</sub>″ = 0 ⇒ X<sub>k</sub>″ + ${BK}² X<sub>k</sub> = 0, with ${BK} = ${fr('ω<sub>k</sub>','c')}</div>
+<div class="eq">⇒ X<sub>k</sub> = ${C1} cos ${BK}x + ${C2} sin ${BK}x</div>`;
+$('s1').innerHTML=S1a+`<div>First and second derivatives of X<sub>k</sub>:</div><div class="eq">X′<sub>k</sub> = ${BK}(−${C1} sin ${BK}x + ${C2} cos ${BK}x)<br>X″<sub>k</sub> = −${BK}²(${C1} cos ${BK}x + ${C2} sin ${BK}x)</div>`;
+const wallP=(px,y0,d,hf)=>{let p=`M${px} ${y0-hf}V${y0+hf}`;for(let q=-hf;q<hf;q+=hf/4)p+=`M${px} ${y0+q+hf/4}L${px+d*hf/4} ${y0+q}`;return`<path d="${p}"/>`};
+function barFig(l,r){const w=900,h=130,mx=60,y0=58,hf=40;let o=`<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block"><g style="fill:none;stroke:var(--fg)" stroke-width="2" stroke-linecap="round">`;
+ if(l==='fixed')o+=wallP(mx,y0,-1,hf);if(r==='fixed')o+=wallP(w-mx,y0,1,hf);
+ o+=`<rect x="${mx}" y="${y0-22}" width="${w-2*mx}" height="44" style="fill:var(--ac);fill-opacity:.25;stroke:var(--ac)" stroke-width="3"/></g>`;
+ const ts='style="fill:var(--fg);font-family:Cambria,serif" font-size="16" text-anchor="middle" ';
+ return o+`<text ${ts}x="${mx}" y="${h-8}">x = 0</text><text ${ts}x="${w-mx}" y="${h-8}">x = L</text></svg>`}
+function anim(l,r,k,view,ph,mag,w,h,txt){w=w||900;h=h||270;const th=w<500,mx=Math.round(w/15),Lp=w-2*mx,y0=h/2,c=Math.cos(ph),B=bl(l,r,k),X=u=>Xf(l,r,k,u),hf=th?22:60;
+ let o=`<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block"><g style="fill:none;stroke:var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`;
+ if(l==='fixed')o+=wallP(mx,y0,-1,hf);if(r==='fixed')o+=wallP(w-mx,y0,1,hf);
+ o+=`<path d="M${mx} ${y0}H${w-mx}" stroke-dasharray="5 5" opacity=".3" stroke-width="1.5"/>`;
+ if(view==='string'){let p='';for(let i=0;i<=200;i++){const u=i/200;p+=(i?'L':'M')+(mx+Lp*u).toFixed(1)+' '+(y0-.2*h*mag*X(u)*c).toFixed(1)}o+=`<path d="${p}" style="stroke:var(--ac)" stroke-width="${th?3:5}"/>`}
+ else{const N=48,bh=th?16:40,a=mag*.3*Lp/B,d=u=>mx+Lp*u+a*X(u)*c;
+  o+=`</g><rect x="${mx}" y="${y0-bh}" width="${Lp}" height="${2*bh}" style="fill:none;stroke:var(--fg)" stroke-dasharray="4 4" opacity=".35"/><g>`;
+  for(let i=0;i<N;i++){const x1=d(i/N).toFixed(1),x2=d((i+1)/N).toFixed(1),col=`hsl(${Math.round(300*i/N)},75%,55%)`;o+=`<path d="M${x1} ${y0-bh}H${x2}V${y0+bh}H${x1}Z" style="fill:${col};stroke:${col}" stroke-width=".6"/>`}}
+ o+='</g>';if(txt)o+=`<text style="fill:var(--fg);font-family:system-ui" x="8" y="16" font-size="13">${txt}</text>`;return o+'</svg>'}
+let cur=null,selK=1,play=true,ph=0,last=performance.now();
+function render(){const l=$('L').value,r=$('R').value,K=kC(l),f=shp(l),F=fe(l,r),mix=l!==r;
+ let h=`<div class="card"><h2>2. Boundary conditions</h2>${barFig(l,r)}<div class="mut" style="text-align:center">Bar with ${TY[l]} (left) and ${TY[r]} (right) ends</div>
+ <b>Left end, x = 0: ${TY[l]}</b>`+(l==='fixed'?`<div class="eq">(1) X<sub>k</sub>(0) = ${C1} cos 0 + ${C2} sin 0 = ${C1} = 0 ⇒ ${C1} = 0</div>`:`<div class="eq">(1) X′<sub>k</sub>(0) = ${BK}(−${C1} sin 0 + ${C2} cos 0) = ${BK}${C2} = 0 ⇒ ${C2} = 0, since ${BK} ≠ 0</div>`)+
+ `<div class="eq">Hence X<sub>k</sub> = ${K} ${f} ${BK}x</div><b>Right end, x = L: ${TY[r]}</b><div class="mut">Substitute this X<sub>k</sub> into the right-end condition.</div>
+ <div class="eq">(2) ${r==='fixed'?'X<sub>k</sub>(L)':'X′<sub>k</sub>(L)'} = 0 ⇒ ${d2(l,r)} = 0</div></div>`;
+ const ws=mix?fr('(2k−1)πc','2L'):fr('kπc','L'),w2=mix?fr('(2k−1)π','2L'):fr('kπ','L'),rows=[1,2,3,4].map(k=>`<tr><td>${k}</td><td>${mix?pi(2*k-1,2):pi(k,1)}</td><td>${bl(l,r,k).toFixed(4)}</td></tr>`).join('');
+ h+=`<div class="card"><h2>3. Frequency equation and natural angular frequencies</h2>
+ <div>From (1), one of ${C1}, ${C2} is zero. If ${K} were also zero, then X<sub>k</sub> ≡ 0 (no vibration). So ${K} ≠ 0, and ${BK} ≠ 0, hence equation (2) requires</div>
+ <div class="eq res">Frequency equation: ${F} ${BK}L = 0</div>
+ <div class="eq">⇒ ${BK}L = ${mix?fr('(2k−1)π','2'):'kπ'}, k = 1, 2, 3, …</div>
+ <div class="eq">⇒ ω<sub>k</sub> = ${BK} c = ${w2} c = ${w2} ${rt(fr('E','ρ'))}</div>
+ <table class="t"><tr><th>k</th><th>${BK}L</th><th>ω<sub>k</sub>L/c</th></tr>${rows}</table>
+ ${l==='free'&&r==='free'?'<div class="mut">k = 0 would give ω = 0: rigid-body translation, not a vibration.</div>':''}</div>`;
+ $('out').innerHTML=h;cur={l,r};selK=1;
+ $('grid').innerHTML='';for(let k=1;k<=4;k++){const d=document.createElement('div');d.onclick=()=>{selK=k;mark()};d.innerHTML=anim(l,r,k,'string',0,1,400,120,`k = ${k}`);$('grid').appendChild(d)}mark()}
+function mark(){[...$('grid').children].forEach((c,i)=>c.classList.toggle('on',i+1===selK));const{l,r}=cur,k=selK,mix=l!==r,a=mix?pi(2*k-1,2):pi(k,1);
+ $('mpar').innerHTML=`<b>Mode k = ${k}</b>: ${BK}L = ${a}, ω<sub>k</sub> = ${bl(l,r,k).toFixed(4)} c/L, X<sub>k</sub>(x) = ${shp(l)}(${BK}x) = ${shp(l)}(${mix?pi(2*k-1,2):pi(k,1)}x/L)`}
+function loop(now){const dt=(now-last)/1000;last=now;if(cur){if(play)ph+=2*Math.PI*+$('spd').value*(bl(cur.l,cur.r,selK)/bl(cur.l,cur.r,1))*dt;$('main').innerHTML=anim(cur.l,cur.r,selK,$('view').value,ph,+$('mag').value)}requestAnimationFrame(loop)}
+/* ---------- Exercise ---------- */
+let held=null,HS={},HON={};
+const dk=(v,c)=>{const[s,n,f]=v.split('|');return(s==='-'?'−':'')+CN[+n]+(f?' '+f+' '+(c==='x'?BK+'x':c==='L'?BK+'L':'0'):'')};
+const bankA=[],bankB=[];for(const n of[1,2])for(const f of['cos','sin'])for(const s of['+','-'])bankA.push(`${s}|${n}|${f}`);
+for(const n of[1,2])for(const s of['+','-'])bankB.push(`${s}|${n}|`);bankB.push(...bankA);
+const chips=(b,c)=>b.map(k=>`<span class="chip" draggable="true" data-k="${k}" data-c="${c}">${dk(k,c)}</span>`).join('');
+const opts=l=>'<option value="">?</option>'+l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+const PFA=opts([['1:0','1'],['1:1','β_k'],['1:2','β_k²'],['-1:1','−β_k'],['-1:2','−β_k²']]),PFB=opts([['1:0','1'],['1:1','β_k']]);
+const pfs=(g,o)=>`<select data-g="${g}f">${o}</select>`,slots=(g,n,c)=>Array.from({length:n},()=>`<span class="slot" data-g="${g}" data-c="${c}"></span>`).join('<span class="pl"> + </span>');
+const EA={1:{'1|sin':-1,'2|cos':1},2:{'1|cos':-1,'2|sin':-1}};
+const EB=(o,e)=>e?(o?{'1|sin':-1,'2|cos':1}:{'1|cos':1,'2|sin':1}):(o?{'2|':1}:{'1|':1});
+const BCEXP={fixed:'the end cannot move, so the displacement is zero: X<sub>k</sub> = 0',free:'the end carries no axial force, N = EA·X′<sub>k</sub> = 0, so X′<sub>k</sub> = 0'};
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+function gradeRow(g,pow,E,hs,lb){let b=0;const f=q(`select[data-g="${g}f"]`),[sp,pw]=(f.value||'1:-1').split(':').map(Number),okf=f.value!==''&&pw===pow;f.classList.toggle('bad',!okf);
+ if(!okf){b++;hs.push(`${lb}: the prefactor should be ${pow?BK+(pow>1?'<sup>'+pow+'</sup>':''):'1'} (each derivative with respect to x brings one factor ${BK})`)}
+ const seen=[];qa(`.slot[data-g="${g}"]`).forEach(s=>{const v=s.dataset.v||'',c=s.dataset.c;let m='';
+  if(!v)m='empty slot: every term must be filled';else{const[t,n,fn]=v.split('|'),key=n+'|'+fn,es=E[key],dup=seen.includes(key);seen.push(key);
+   if(dup)m=`${dk(v,c)} is repeated: ${C1} and ${C2} each appear once`;
+   else if(es===undefined){const ek=Object.keys(E).find(z=>z[0]===n);m=ek?`${dk(v,c)}: the ${CN[+n]} term should be ${dk((E[ek]*sp>0?'+':'-')+'|'+ek,c)}`+(c==='0'?' (cos 0 = 1, sin 0 = 0)':''):`the ${CN[+n]} term vanishes here (sin 0 = 0), so ${dk(v,c)} should not appear`}
+   else if(es!==sp*(t==='-'?-1:1))m=`${dk(v,c)}: right function but wrong sign for the prefactor you chose. Recall (cos ${BK}x)′ = −${BK} sin ${BK}x and (sin ${BK}x)′ = ${BK} cos ${BK}x`}
+  s.classList.toggle('bad',!!m);if(m){b++;hs.push(`${lb}: ${m}`)}});return b}
+const REV=['D','F'];
+const hbtn=id=>`<button class="hb${HON[id]?' on':''}" onclick="togH('${id}',this)">Show hint</button>`;
+function fin(id,b,hs){const el=$('r'+id),rev=REV.includes(id);HS[id]=hs;
+ if(!b&&!rev){el.innerHTML='<span class="ok">✓ All correct</span>';HON[id]=false;return}
+ el.innerHTML=(b?`<span class="no">✗ ${b} incorrect item${b>1?'s':''} (red)</span>`:'<span class="ok">✓ All correct</span>')+' '+hbtn(id)+(rev?'':`<div id="h${id}"></div>`);rev?applyRev(id):showH(id)}
+const applyRev=id=>{$(id+'2').style.display=HON[id]?'block':'none'};
+const showH=id=>{const e=$('h'+id);if(e)e.innerHTML=HON[id]?'<div class="hl"><ul>'+HS[id].map(t=>`<li>${t}</li>`).join('')+'</ul></div>':''};
+function togH(id,btn){HON[id]=!HON[id];btn.classList.toggle('on',HON[id]);REV.includes(id)?applyRev(id):showH(id)}
+function clr(id){const c=$('card'+id);c.querySelectorAll('select').forEach(s=>{s.value='';s.classList.remove('bad')});c.querySelectorAll('.slot').forEach(s=>{s.dataset.v='';s.innerHTML='';s.classList.remove('bad')});$('r'+id).innerHTML='';HON[id]=false;if(REV.includes(id))applyRev(id)}
+const btns=id=>`<button onclick="chk${id}()">Check</button> <button onclick="clr('${id}')">Clear answers</button> <span id="r${id}"></span>`;
+function renderEx(){const l=$('L').value,r=$('R').value;HS={};HON={};
+ let h=`<div class="card"><h2>Setup</h2>${S1a}</div>
+ <div class="card" id="cardA"><h2>A. First and second derivatives of X<sub>k</sub></h2><div class="mut">Choose the prefactor, then drag terms into the slots. Click a filled slot to clear it.</div><div>${chips(bankA,'x')}</div>
+ ${[1,2].map(m=>`<div class="eq" style="white-space:normal">X${PR[m]}<sub>k</sub> = ${pfs('A'+m,PFA)} ( ${slots('A'+m,2,'x')} )</div>`).join('')}${btns('A')}</div>
+ <div class="card" id="cardB"><h2>B. Boundary conditions</h2>${barFig(l,r)}<div class="big"><b>Fixed end:</b> displacement = 0 &nbsp;·&nbsp; <b>Free end:</b> axial force N = EA·X′ = 0</div><div>${chips(bankB,'L')}</div>
+ ${[[l,'x = 0',0],[r,'x = L',1]].map(([t,xs,e])=>`<b>${xs}: ${TY[t]}</b><div class="eq" style="white-space:normal"><select data-g="B${e}c">${opts([[0,`X_k(${e?'L':'0'}) = 0`],[1,`X′_k(${e?'L':'0'}) = 0`]])}</select> ⇒ ${pfs('B'+e,PFB)} ( ${slots('B'+e,e?2:1,e?'L':'0')} ) = 0</div>`).join('')}${btns('B')}</div>
+ <div class="card" id="cardC"><h2>C. Solve the left-end equation</h2>
+ <div class="eq" style="white-space:normal">From the left-end condition: <select data-g="Cs">${opts([[1,'C_1k = 0'],[2,'C_2k = 0'],[0,'β_k = 0']])}</select></div>${btns('C')}</div>
+ <div class="card" id="cardD"><h2>D. Frequency equation</h2><div class="eq" style="white-space:normal"><select data-g="Ds">${opts([['sin=0','sin β_k L = 0'],['cos=0','cos β_k L = 0'],['sin=1','sin β_k L = 1'],['cos=1','cos β_k L = 1']])}</select></div>${btns('D')}
+ <div id="D2" class="hl" style="display:none">Substituting the result of C into the right-end condition gives (2): ${d2(l,r)} = 0. Since ${kC(l)} ≠ 0 (otherwise X<sub>k</sub> ≡ 0) and ${BK} ≠ 0, the factor ${fe(l,r)} ${BK}L must vanish: <b>${fe(l,r)} ${BK}L = 0</b>.</div></div>
+ <div class="card"><h2>E. Choose c and L</h2><div class="eq" style="white-space:normal">c = <select id="Ec" onchange="renderFG()">${[1,2,3,4,5,6].map(v=>`<option${v==3?' selected':''}>${v}</option>`).join('')}</select> m/s &nbsp; L = <select id="EL" onchange="renderFG()">${[1,2,3,4].map(v=>`<option${v==2?' selected':''}>${v}</option>`).join('')}</select> m</div></div><div id="fg"></div>`;
+ $('ex').innerHTML=h;renderFG()}
+const NF=(l,r)=>l===r?[2,4,6]:[1,3,5];
+function renderFG(){const l=$('L').value,r=$('R').value,c=+$('Ec').value,L=+$('EL').value;HON.F=HON.G=false;
+ const FO=opts([1,2,3,4,5,6,7,8].map(n=>[n,pi(n*c,2*L)+' rad/s'])),GO=opts(['sin','cos'].flatMap(f=>[1,2,3,4,5,6].map(a=>[`${f}:${a}`,`${f}(${argS(a,L)})`])));
+ $('fg').innerHTML=`<div class="card" id="cardF"><h2>F. First three natural angular frequencies (c = ${c} m/s, L = ${L} m)</h2>
+ ${[1,2,3].map(k=>`<div class="eq" style="white-space:normal">ω<sub>${k}</sub> = <select data-g="F" data-k="${k}">${FO}</select></div>`).join('')}${btns('F')}<div id="F2" class="hl" style="display:none"></div></div>
+ <div class="card" id="cardG"><h2>G. First three mode shapes</h2><div class="mut">Choose X<sub>k</sub>(x), normalised so that the non-zero constant equals 1.</div>
+ ${[1,2,3].map(k=>`<div class="eq" style="white-space:normal">X<sub>${k}</sub>(x) = <select data-g="G" data-k="${k}">${GO}</select></div>`).join('')}${btns('G')}</div>`}
+function chkA(){const hs=[];let b=0;for(const m of[1,2])b+=gradeRow('A'+m,m,EA[m],hs,`X${PR[m]}<sub>k</sub>`);fin('A',b,hs)}
+function chkB(){const l=$('L').value,r=$('R').value,hs=[];let b=0;[[l,0],[r,1]].forEach(([t,e])=>{const s=q(`select[data-g="B${e}c"]`),v=s.value,o=t==='fixed'?0:1,ok=v!==''&&+v===o,lb=`x = ${e?'L':'0'}`;s.classList.toggle('bad',!ok);
+ if(!ok){b++;hs.push(`${lb}: ${v===''?'choose a condition. ':''}For a ${TY[t].toLowerCase()} end, ${BCEXP[t]}.`)}
+ if(v==='')return;b+=gradeRow('B'+e,+v,EB(+v,e),hs,`${lb}, ${+v?'X′':'X'}<sub>k</sub>`)});fin('B',b,hs)}
+function chkC(){const l=$('L').value,s=q('select[data-g="Cs"]'),ok=s.value===(l==='fixed'?'1':'2'),hs=[];s.classList.toggle('bad',!ok);
+ if(!ok)hs.push(l==='fixed'?`Fixed left end: X<sub>k</sub>(0) = ${C1} cos 0 + ${C2} sin 0 = ${C1}, so (1) gives ${C1} = 0.`:`Free left end: X′<sub>k</sub>(0) = ${BK}${C2}, so (1) gives ${BK}${C2} = 0; since ${BK} ≠ 0 (otherwise ω<sub>k</sub> = 0), ${C2} = 0.`);fin('C',ok?0:1,hs)}
+function chkD(){const l=$('L').value,r=$('R').value,s=q('select[data-g="Ds"]'),ok=s.value===fe(l,r)+'=0';s.classList.toggle('bad',!ok);fin('D',ok?0:1,[])}
+const fgraph=(l,r,c,L,pk)=>{const w=720,h=230,mx=40,y0=h/2,b=Math.PI*c/L,xm=3.75*b,X=o=>mx+(w-2*mx)*o/xm,f=fe(l,r)==='sin'?Math.sin:Math.cos;let p='',g='',t='';
+ for(let i=0;i<=400;i++){const o=xm*i/400;p+=(i?'L':'M')+X(o).toFixed(1)+' '+(y0-85*f(o*L/c)).toFixed(1)}
+ for(let j=0;j<=7;j++){const o=j*b/2;g+=`<path d="M${X(o)} 18V${h-26}" opacity=".2" stroke-dasharray="3 3"/>`;t+=`<text x="${X(o)}" y="${h-8}" text-anchor="middle">${pi(j*c,2*L)}</text>`}
+ let d='';NF(l,r).forEach((n,i)=>{const o=n*b/2;d+=`<circle cx="${X(o)}" cy="${y0}" r="5" style="fill:var(--ok);stroke:none"/><text x="${X(o)+6}" y="${y0-9}">ω<tspan font-size="10" dy="3">${i+1}</tspan></text>`});
+ pk.forEach((n,i)=>{if(n){const o=n*b/2;d+=`<path d="M${X(o)} 8V${h-26}" style="stroke:var(--a2)" stroke-width="2" stroke-dasharray="6 4"/><text style="fill:var(--a2)" x="${X(o)+4}" y="${20+i*14}">your ω<tspan font-size="10" dy="3">${i+1}</tspan></text>`}});
+ return`<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block"><g style="fill:none;stroke:var(--fg)" stroke-width="1.5">${g}<path d="M${mx} ${y0}H${w-mx}"/><path d="${p}" style="stroke:var(--ac)" stroke-width="3"/></g><g style="fill:var(--fg);font-family:Cambria,serif" font-size="14">${t}<text x="${w-mx}" y="${y0+18}" text-anchor="end">ω (rad/s)</text></g><g font-family="Cambria,serif" font-size="14" style="fill:var(--ok)">${d}</g></svg>`};
+function chkF(){const l=$('L').value,r=$('R').value,c=+$('Ec').value,L=+$('EL').value,E=NF(l,r),ss=qa('select[data-g="F"]');let b=0;
+ ss.forEach((s,i)=>{const ok=+s.value===E[i];s.classList.toggle('bad',!ok);if(!ok)b++});
+ $('F2').innerHTML=`<div>The natural frequencies are the roots of the frequency equation ${fe(l,r)}(ωL/c) = 0 (green dots). Red dashed lines show your choices.</div>`+fgraph(l,r,c,L,ss.map(s=>+s.value||0));fin('F',b,[])}
+function chkG(){const l=$('L').value,r=$('R').value,L=+$('EL').value,F=shp(l),hs=[];let b=0;
+ qa('select[data-g="G"]').forEach((s,i)=>{const k=i+1,v=s.value,A=NF(l,r)[i],ok=v===`${F}:${A}`;s.classList.toggle('bad',!ok);if(ok)return;b++;
+  if(!v){hs.push(`X<sub>${k}</sub>: choose a mode shape`);return}
+  const[f2,a2]=v.split(':'),fm=f2!==F,am=+a2!==A,why=l==='fixed'?`the left end is fixed: X(0) = 0 ⇒ ${C1} = 0 ⇒ X<sub>k</sub> = ${C2} sin ${BK}x`:`the left end is free: X′(0) = 0 ⇒ ${C2} = 0 ⇒ X<sub>k</sub> = ${C1} cos ${BK}x`;let m='';
+  if(fm)m+=`Sine/cosine mix-up. The frequency equation (${fe(l,r)} ${BK}L = 0) comes from the <b>right</b> end, but the mode shape comes from the <b>left</b> end: ${why}. So X<sub>k</sub> ∝ ${F}(${BK}x)${l!==r?`, although the frequency equation contains ${fe(l,r)} (here they differ!)`:''}. `;
+  if(am)m+=`Wrong argument: ${BK}L = ${l===r?`kπ = ${k}π`:`(2k−1)π/2 = ${2*k-1}π/2`}, so ${BK}x = ${argS(A,L)}.`;hs.push(`X<sub>${k}</sub>: ${m}`)});fin('G',b,hs)}
+const put=(s,k)=>{s.dataset.v=k;s.innerHTML=dk(k,s.dataset.c);s.classList.remove('bad')};
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.chip');if(c)e.dataTransfer.setData('text/plain',c.dataset.k)});
+document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('.slot'))e.preventDefault()});
+document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.slot');if(s){e.preventDefault();put(s,e.dataTransfer.getData('text/plain'))}});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.chip'),s=e.target.closest&&e.target.closest('.slot');
+ if(c){qa('.chip.hold').forEach(x=>x.classList.remove('hold'));held=c.dataset.k;c.classList.add('hold')}
+ else if(s){if(held){put(s,held);held=null;qa('.chip.hold').forEach(x=>x.classList.remove('hold'))}else{s.dataset.v='';s.innerHTML=''}}});
+function tab(n){$('t1').style.display=n==1?'':'none';$('t2').style.display=n==2?'':'none';$('b1').classList.toggle('on',n==1);$('b2').classList.toggle('on',n==2)}
+$('L').onchange=$('R').onchange=()=>{render();renderEx()};$('pp').onclick=()=>{play=!play;$('pp').textContent=play?'Pause':'Play'};
+render();renderEx();requestAnimationFrame(loop);
+</script></body></html>
